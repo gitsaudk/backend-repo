@@ -1,0 +1,27 @@
+//List of all the middleware and routes used in the application
+require("dotenv").config();
+const express = require("express");
+const logger = require("./middleware/logger");
+const corsHandler = require("./middleware/corsHandler");
+const connectDB = require("./config/db");
+const errorHandler = require("./middleware/errorHandler");
+const notFoundHandler = require("./middleware/notFoundHandler");
+const studentRoutes = require("./routes/studentRoutes");
+
+connectDB();    
+
+const app = express(); // 0. set up express
+const PORT = process.env.PORT || 3000; // 0. set up express
+
+app.use(logger);  // 1. custom middleware
+app.use(corsHandler); // 2. CORS middleware
+app.use(express.json()); // 3. body parsers
+
+app.use("/api/students", studentRoutes); //routes for students
+
+app.use(notFoundHandler); // 5. 404 catch-all
+app.use(errorHandler); // 6. error handler (4 args, always last)
+
+app.listen(PORT, () => { // 7. start server
+  console.log(`Server running on http://localhost:${PORT}`);
+});
