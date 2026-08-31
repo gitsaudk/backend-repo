@@ -22,6 +22,13 @@ const validateStudent = (req, res, next) => {
     });
   }
 
+  if(email !== undefined && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return res.status(400).json({
+      success: false,
+      message: "Email must be a valid email address"
+    });
+  }
+
   next();   // all checks passed
 };
 
