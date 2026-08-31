@@ -1,5 +1,4 @@
 const validateStudent = require("../middleware/validateStudent");
-const Student = require("../models/Student");
 const express = require("express");
 const router = express.Router();
 
@@ -14,12 +13,12 @@ const {
 router
   .route("/")
   .get(getStudents)
-  .post(createStudent);
+  .post(validateStudent, createStudent);
 
 router
   .route("/:id")
   .get(getStudent)
-  .put(updateStudent)
+  .put(validateStudent, updateStudent)
   .delete(deleteStudent);
 
 module.exports = router;
