@@ -85,34 +85,34 @@ const createStudent = async (req, res, next) => {
 // @desc    Update student
 // @route   PUT /api/students/:id
 // @access  Public
-const updateStudent = async (req, res) => {
+const updateStudent = async (req, res, next) => {
   try {
-    const student = await Student.findByIdAndUpdate(
-      req.params.id,
-      req.body,
-      {
-        new: true,            // return the UPDATED document
-        runValidators: true   // apply schema rules to the update
-      }
-    );
+    let student = await Student.findById(req.params.id);
 
     if (!student) {
-      return res.status(404).json({
+      return res.status(404).json({ success: false, message: "Student not found" });
+    }
+
+    // Only the owner or an admin may update
+    if (
+      student.user &&
+      student.user.toString() !== req.user.id &&
+      req.user.role !== "admin"
+    ) {
+      return res.status(403).json({
         success: false,
-        message: `No student found with id ${req.params.id}`
+        message: "You are not authorized to update this record"
       });
     }
 
+    student = await Student.findByIdAndUpdate(req.params.id, req.body, {
+      new: true,
+      runValidators: true
+    });
+
     res.status(200).json({ success: true, data: student });
   } catch (error) {
-    if (error.name === "CastError") {
-      return res.status(400).json({ success: false, message: "Invalid ID format" });
-    }
-    if (error.name === "ValidationError") {
-      const messages = Object.values(error.errors).map(val => val.message);
-      return res.status(400).json({ success: false, errors: messages });
-    }
-    res.status(500).json({ success: false, message: "Server Error" });
+    next(error);
   }
 };
 
