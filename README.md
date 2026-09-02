@@ -47,6 +47,13 @@ The seed command clears the existing student collection and inserts sample recor
 npm run seed
 ```
 
+## JWT Command
+
+Run this cmd in terminal : ```bash 
+node -e "console.log(require('crypto').randomBytes(64).toString('hex'))"
+ ```
+
+
 Use this command carefully because it deletes existing student records.
 
 ## API Endpoints
