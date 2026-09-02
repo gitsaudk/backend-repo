@@ -34,16 +34,15 @@ const userSchema = new mongoose.Schema(
 );
 
 // Runs automatically BEFORE every .save()
-userSchema.pre("save", async function (next) {
+userSchema.pre("save", async function () {
   // Only hash if the password field was actually changed
   if (!this.isModified("password")) {
-    return next();
+    return;
   }
 
   const salt = await bcrypt.genSalt(10);
   this.password = await bcrypt.hash(this.password, salt);
-  
-  next();
+  return;
 });
 
 // Custom instance method — available on any user document

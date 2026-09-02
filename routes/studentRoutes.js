@@ -8,7 +8,7 @@ const {
 
 router
   .route("/")
-  .get(getStudents)                                  // public: anyone can browse
+  .get(protect,  getStudents)                                  // public: anyone can browse
   .post(protect, createStudent);                     // must be logged in
 
 router

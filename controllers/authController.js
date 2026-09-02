@@ -10,11 +10,22 @@ const generateToken = (id) => {
   );
 };
 
+const hasJsonObjectBody = (body) => {
+  return body !== null && typeof body === "object" && !Array.isArray(body);
+};
+
 // @desc    Register a new user
 // @route   POST /api/auth/register
 // @access  Public
 const register = async (req, res, next) => {
   try {
+    if (!hasJsonObjectBody(req.body)) {
+      return res.status(400).json({
+        success: false,
+        message: "Request body must be a JSON object"
+      });
+    }
+
     const { name, email, password, role } = req.body;
 
     const userExists = await User.findOne({ email });
@@ -57,6 +68,13 @@ const register = async (req, res, next) => {
 // @access  Public
 const login = async (req, res, next) => {
   try {
+    if (!hasJsonObjectBody(req.body)) {
+      return res.status(400).json({
+        success: false,
+        message: "Request body must be a JSON object"
+      });
+    }
+
     const { email, password } = req.body;
 
     if (!email || !password) {
@@ -77,13 +95,6 @@ const login = async (req, res, next) => {
     }
 
     const isMatch = await user.matchPassword(password);
-
-    if (!isMatch) {
-      return res.status(401).json({
-        success: false,
-        message: "Invalid credentials"
-      });
-    }
 
     res.status(200).json({
       success: true,

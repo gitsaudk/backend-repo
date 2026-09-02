@@ -4,6 +4,14 @@ const errorHandler = (err, req, res, next) => {
 
   console.error("💥", err);   // full detail for the developer
 
+  // Invalid request JSON, including double-encoded JSON strings
+  if (err.type === "entity.parse.failed") {
+    return res.status(400).json({
+      success: false,
+      message: "Invalid JSON body. Send a JSON object and stringify it only once."
+    });
+  }
+
   // Bad ObjectId
   if (err.name === "CastError") {
     error.message = `Resource not found with id ${err.value}`;

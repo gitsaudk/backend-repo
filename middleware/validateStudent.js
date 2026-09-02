@@ -1,5 +1,5 @@
 const validateStudent = (req, res, next) => {
-  const { name, branch, marks } = req.body;
+  const { name, email, branch, marks } = req.body;
 
   if (!name || name.trim().length < 2) {
     return res.status(400).json({
